@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo Image Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      margin-bottom: 24px;
+      font-size: 24px;
+      color: #333;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 80px);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .grid input {
+      width: 80px;
+      height: 80px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: #4A90D9;
+      border: 2px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    .grid input:focus {
+      border-color: #4A90D9;
+    }
+
+    button {
+      padding: 12px 32px;
+      font-size: 16px;
+      background: #4A90D9;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #357abd;
+    }
+
+    canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Bingo Image Generator</h1>
+
+  <div class="grid" id="grid">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+    <input type="number" min="1" max="99">
+  </div>
+
+  <button onclick="generate()">Generate Image</button>
+
+  <canvas id="canvas" width="800" height="800"></canvas>
+
+  <script>
+    function generate() {
+      const inputs = document.querySelectorAll('#grid input');
+      const values = Array.from(inputs).map(i => i.value || '');
+
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      const pad = 40;
+      const gridSize = 800;
+      const cell = gridSize / 4;
+      canvas.width  = gridSize + pad * 2;
+      canvas.height = gridSize + pad * 2;
+
+      // White background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grid lines
+      ctx.strokeStyle = '#333333';
+      ctx.lineWidth = 3;
+
+      // Outer border
+      ctx.strokeRect(pad + 1.5, pad + 1.5, gridSize - 3, gridSize - 3);
+
+      // Internal lines
+      for (let i = 1; i < 4; i++) {
+        // Vertical
+        ctx.beginPath();
+        ctx.moveTo(pad + i * cell, pad);
+        ctx.lineTo(pad + i * cell, pad + gridSize);
+        ctx.stroke();
+        // Horizontal
+        ctx.beginPath();
+        ctx.moveTo(pad, pad + i * cell);
+        ctx.lineTo(pad + gridSize, pad + i * cell);
+        ctx.stroke();
+      }
+
+      // Numbers
+      ctx.fillStyle = '#4A90D9';
+      ctx.font = 'bold 80px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+          const val = values[row * 4 + col];
+          if (val !== '') {
+            const x = pad + col * cell + cell / 2;
+            const y = pad + row * cell + cell / 2;
+            ctx.fillText(val, x, y);
+          }
+        }
+      }
+
+      // Download
+      const link = document.createElement('a');
+      link.download = 'bingo.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Auto-advance on input
+    document.querySelectorAll('#grid input').forEach((input, i, all) => {
+      input.addEventListener('input', () => {
+        if (input.value.length >= 2 && i < all.length - 1) {
+          all[i + 1].focus();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
